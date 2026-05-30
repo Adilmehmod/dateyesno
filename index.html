@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&display=swap');
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ffe0f0 0%, #ffd6e8 30%, #ffecd5 60%, #ffe0f0 100%);
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+  }
+
+  .hearts-bg { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .heart-float { position:absolute; animation:floatUp linear infinite; opacity:0.22; }
+  @keyframes floatUp {
+    0%   { transform:translateY(110vh) scale(0.5) rotate(0deg); opacity:0; }
+    10%  { opacity:0.3; }
+    90%  { opacity:0.2; }
+    100% { transform:translateY(-10vh) scale(1.2) rotate(20deg); opacity:0; }
+  }
+
+  .page {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 2rem 1rem 5rem;
+    gap: 1.4rem;
+  }
+
+  .pixel-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(10px, 2.5vw, 14px);
+    color: #c0387a; line-height: 2.4;
+    text-align: center; display: block;
+    text-shadow: 3px 3px 0 #f9a8d4;
+  }
+  .subtitle { font-size: 12px; color: #e05a8a; margin-top: 6px; letter-spacing: 2px; text-transform: uppercase; text-align: center; }
+  .stars { font-size: 18px; letter-spacing: 4px; color: #f9a8d4; }
+
+  .characters {
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: clamp(0.6rem, 2vw, 1.4rem);
+    width: 100%; max-width: 560px;
+  }
+  .char-card { display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .char-frame {
+    width: clamp(80px, 20vw, 110px); height: clamp(95px, 24vw, 130px);
+    border: 4px solid #f472b6; border-radius: 12px;
+    background: #fff0f8; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    box-shadow: 4px 4px 0 #f9a8d4;
+  }
+  .char-label { font-family:'Press Start 2P',monospace; font-size:7px; color:#be185d; text-align:center; }
+  .pixel-canvas { width:100%; height:100%; image-rendering:pixelated; }
+
+  .heart-middle { font-size:clamp(28px,6vw,40px); animation:heartbeat 1.2s ease-in-out infinite; margin-bottom:6px; }
+  @keyframes heartbeat { 0%,100%{transform:scale(1);} 50%{transform:scale(1.28);} }
+
+  .nimko-section { display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .nimko-label { font-family:'Press Start 2P',monospace; font-size:6px; color:#9d174d; }
+  .nimko-frame {
+    width: clamp(66px,16vw,88px); height: clamp(66px,16vw,88px);
+    border: 3px solid #818cf8; border-radius: 50%;
+    background: #1a1a2e; display: flex; align-items: center; justify-content: center;
+    box-shadow: 3px 3px 0 #c7d2fe; overflow: hidden;
+  }
+  .nimko-activity { font-size:11px; color:#6366f1; font-weight:700; text-align:center; max-width:110px; }
+
+  .question-box {
+    text-align: center; background: rgba(255,255,255,0.85);
+    border: 3px solid #f472b6; border-radius: 20px;
+    padding: 1.2rem 2rem; box-shadow: 5px 5px 0 #fbb6ce;
+    max-width: 480px; width: 100%;
+  }
+  .question-text { font-family:'Press Start 2P',monospace; font-size:clamp(8px,2vw,10px); color:#9d174d; line-height:2.4; }
+
+  /* ── Buttons area: YES + NO orbit together ── */
+  .buttons-wrapper {
+    width: 100%; max-width: 560px;
+    min-height: 140px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* YES button */
+  .btn-yes {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(12px, 3vw, 16px);
+    padding: clamp(14px,3vw,20px) clamp(28px,6vw,52px);
+    background: linear-gradient(135deg, #ff2d78, #f43f8e, #ff6b9d, #be185d);
+    background-size: 200% 200%;
+    color: #fff;
+    border: 4px solid #831843;
+    border-radius: 18px;
+    cursor: pointer;
+    position: relative; z-index: 5;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 0 rgba(131,24,67,0.6);
+    animation: yesJiggle 0.7s ease-in-out infinite, yesPulse 1.5s ease-in-out infinite, yesShimmer 3s linear infinite;
+    box-shadow: 0 0 0 4px #ff2d78, 0 0 30px rgba(255,45,120,0.7), 0 0 60px rgba(255,45,120,0.4), 5px 5px 0 #831843;
+  }
+  .btn-yes::before {
+    content: '';
+    position: absolute; inset: -6px; border-radius: 22px;
+    background: linear-gradient(90deg, #ff2d78, #f9a8d4, #ff6b9d, #be185d, #ff2d78);
+    background-size: 300% 100%;
+    animation: borderRun 2s linear infinite;
+    z-index: -1; opacity: 0.85;
+  }
+  @keyframes yesJiggle {
+    0%,100% { transform: rotate(-2deg) scale(1.04); }
+    25%      { transform: rotate(2.5deg) scale(1.12); }
+    50%      { transform: rotate(-1.5deg) scale(1.08); }
+    75%      { transform: rotate(2deg) scale(1.14); }
+  }
+  @keyframes yesPulse {
+    0%,100% { box-shadow: 0 0 0 4px #ff2d78, 0 0 30px rgba(255,45,120,0.7), 0 0 60px rgba(255,45,120,0.35), 5px 5px 0 #831843; }
+    50%      { box-shadow: 0 0 0 6px #ff2d78, 0 0 55px rgba(255,45,120,0.95), 0 0 100px rgba(255,45,120,0.6), 5px 5px 0 #831843; }
+  }
+  @keyframes yesShimmer {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes borderRun {
+    0%   { background-position: 0% 0%; }
+    100% { background-position: 300% 0%; }
+  }
+
+  /* NO button — absolute, orbits near YES */
+  .btn-no {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(9px, 2vw, 11px);
+    font-weight: 700;
+    padding: clamp(10px,2vw,13px) clamp(18px,4vw,26px);
+    background: #ffe4f0;
+    color: #d97aa6;
+    border: 3px solid #f9a8d4;
+    border-radius: 14px;
+    cursor: not-allowed;
+    position: absolute;   /* absolute inside .buttons-wrapper */
+    z-index: 10;
+    user-select: none;
+    white-space: nowrap;
+    /* smooth but fast transition so it feels alive */
+    transition: left 0.18s cubic-bezier(0.34,1.56,0.64,1), top 0.18s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 3px 3px 0 #f9a8d4;
+    pointer-events: auto;
+  }
+
+  /* Yes message */
+  .yes-message { display:none; text-align:center; animation:popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275); max-width:460px; width:100%; }
+  @keyframes popIn { 0%{transform:scale(0);opacity:0;} 100%{transform:scale(1);opacity:1;} }
+  .yes-title { font-family:'Press Start 2P',monospace; font-size:clamp(9px,2vw,12px); color:#be185d; line-height:2.4; }
+  .date-plan {
+    background: rgba(255,255,255,0.88);
+    border: 3px solid #f472b6; border-radius: 18px;
+    padding: 1.2rem 1.4rem; box-shadow: 5px 5px 0 #fbb6ce;
+    margin-top: 12px; text-align: left;
+  }
+  .date-plan h3 { font-family:'Press Start 2P',monospace; font-size:8px; color:#9d174d; margin-bottom:10px; text-align:center; }
+  .date-item { display:flex; align-items:flex-start; gap:10px; margin:8px 0; font-size:13px; color:#6b2152; font-weight:700; line-height:1.6; }
+  .date-icon { font-size:18px; flex-shrink:0; }
+  .emoji-row { font-size:28px; margin:10px 0; }
+  .deco { display:flex; gap:12px; font-size:20px; justify-content:center; }
+</style>
+</head>
+<body>
+<div class="hearts-bg" id="hearts"></div>
+
+<div class="page">
+  <div>
+    <span class="pixel-title">✨ Nabiha ✨</span>
+    <span class="pixel-title">Will You Go On A</span>
+    <span class="pixel-title">Date With Me? 💕</span>
+    <div class="subtitle">— from Adil, with love —</div>
+  </div>
+
+  <div class="stars">★ ★ ★ ★ ★</div>
+
+  <div class="characters">
+    <div class="char-card">
+      <div class="char-frame"><canvas class="pixel-canvas" id="adilCanvas" width="110" height="130"></canvas></div>
+      <div class="char-label">Adil 💙</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+      <div class="heart-middle">💖</div>
+      <div class="nimko-section">
+        <div class="nimko-frame"><canvas id="nimkoCanvas" width="90" height="90" style="image-rendering:pixelated;"></canvas></div>
+        <div class="nimko-label">Nimko 🐱</div>
+        <div class="nimko-activity" id="nimkoActivity">playing with yarn! 🧶</div>
+      </div>
+    </div>
+    <div class="char-card">
+      <div class="char-frame"><canvas class="pixel-canvas" id="nabihaCanvas" width="110" height="130"></canvas></div>
+      <div class="char-label">Nabiha 💗</div>
+    </div>
+  </div>
+
+  <div class="question-box">
+    <div class="question-text" id="questionText">Hey Nabiha! 🌸<br>Would you like to go<br>on a date with me? 🌹</div>
+  </div>
+
+  <!-- YES is in normal flow; NO is absolute inside this wrapper and orbits around YES -->
+  <div class="buttons-wrapper" id="buttonsWrapper">
+    <button class="btn-yes" id="btnYes" onclick="sayYes()">YES! 💖</button>
+    <button class="btn-no"  id="btnNo">No 🙈</button>
+  </div>
+
+  <div class="yes-message" id="yesMsg">
+    <div class="emoji-row">🎉 💕 🎉</div>
+    <div class="yes-title">YAY!! She said YES! 🌹</div>
+    <div class="date-plan">
+      <h3>✨ Our Perfect Date ✨</h3>
+      <div class="date-item"><span class="date-icon">🌅</span><span>We start with a sunset picnic — warm light, cozy blanket, your favourite snacks, just us two.</span></div>
+      <div class="date-item"><span class="date-icon">🎡</span><span>Then we wander through fairy lights and go on every ride you dare me to!</span></div>
+      <div class="date-item"><span class="date-icon">🍦</span><span>Ice cream after — you pick every flavour, no arguments from me.</span></div>
+      <div class="date-item"><span class="date-icon">🌙</span><span>We end the night stargazing, your hand in mine, Nimko at home waiting for us.</span></div>
+      <div class="date-item"><span class="date-icon">💌</span><span>And I'll tell you exactly how lucky I am to have you, Nabiha — every single day.</span></div>
+    </div>
+    <div class="emoji-row">💗 🌸 💗</div>
+  </div>
+
+  <div class="deco">🌸 🌷 💐 🌷 🌸</div>
+</div>
+
+<script>
+/* ── Floating hearts ── */
+const heartsContainer = document.getElementById('hearts');
+const heartEmojis = ['💕','💖','💗','💓','🌸','🌹','✨','💝','🌷'];
+for (let i = 0; i < 24; i++) {
+  const h = document.createElement('div');
+  h.className = 'heart-float';
+  h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+  h.style.left = Math.random()*100 + 'vw';
+  h.style.animationDuration = (6 + Math.random()*9) + 's';
+  h.style.animationDelay = (-Math.random()*14) + 's';
+  h.style.fontSize = (12 + Math.random()*20) + 'px';
+  heartsContainer.appendChild(h);
+}
+
+/* ── Pixel art: Adil ── */
+(function(){
+  const c=document.getElementById('adilCanvas'),ctx=c.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  const px=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h);};
+  px(0,0,110,130,'#fff0f8');
+  px(35,60,40,35,'#3b82f6');
+  px(30,18,50,50,'#f5c5a3');
+  px(28,14,54,18,'#2d1a0e');px(26,16,8,22,'#2d1a0e');px(76,16,8,22,'#2d1a0e');
+  ctx.fillStyle='#1a0a00';ctx.fillRect(40,34,6,7);ctx.fillRect(64,34,6,7);
+  px(38,30,10,3,'#2d1a0e');px(62,30,10,3,'#2d1a0e');
+  ctx.fillStyle='#e0a080';ctx.fillRect(51,47,4,2);ctx.fillRect(57,47,4,2);
+  ctx.fillStyle='#c0624a';ctx.fillRect(44,55,22,5);ctx.fillStyle='#fff';ctx.fillRect(46,55,18,4);
+  ctx.fillStyle='rgba(255,100,100,0.3)';ctx.fillRect(32,48,12,7);ctx.fillRect(66,48,12,7);
+  px(15,62,20,12,'#3b82f6');px(75,62,20,12,'#3b82f6');
+  px(12,72,16,10,'#f5c5a3');px(76,72,16,10,'#f5c5a3');
+  px(36,95,16,25,'#1e3a5f');px(58,95,16,25,'#1e3a5f');
+  px(32,118,22,12,'#2d1a0e');px(56,118,22,12,'#2d1a0e');
+  ctx.fillStyle='#f472b6';ctx.fillRect(48,70,14,10);ctx.fillRect(46,68,5,5);ctx.fillRect(59,68,5,5);
+})();
+
+/* ── Pixel art: Nabiha ── */
+(function(){
+  const c=document.getElementById('nabihaCanvas'),ctx=c.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  const px=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h);};
+  px(0,0,110,130,'#fff0f8');
+  px(28,60,54,50,'#ec4899');px(18,80,74,30,'#ec4899');
+  px(30,16,50,52,'#f5c5a3');
+  px(22,12,66,20,'#1a0a00');px(20,18,16,58,'#1a0a00');px(74,18,16,58,'#1a0a00');px(26,10,58,16,'#1a0a00');
+  ctx.fillStyle='#fde68a';ctx.fillRect(28,8,12,9);ctx.fillRect(50,8,14,9);ctx.fillRect(40,10,10,7);
+  ctx.fillStyle='#1a0a00';ctx.fillRect(39,32,8,10);ctx.fillRect(63,32,8,10);
+  ctx.fillStyle='#fff';ctx.fillRect(43,33,3,3);ctx.fillRect(67,33,3,3);
+  px(37,28,12,3,'#1a0a00');px(61,28,12,3,'#1a0a00');
+  ctx.fillStyle='#e0a080';ctx.fillRect(51,44,4,2);ctx.fillRect(57,44,4,2);
+  ctx.fillStyle='#be185d';ctx.fillRect(43,53,24,6);ctx.fillStyle='#fff';ctx.fillRect(45,53,20,4);
+  ctx.fillStyle='rgba(255,100,130,0.35)';ctx.fillRect(31,46,12,7);ctx.fillRect(67,46,12,7);
+  ctx.fillStyle='#f5c5a3';ctx.fillRect(12,66,16,10);ctx.fillRect(82,66,16,10);
+  ctx.fillStyle='#ec4899';ctx.fillRect(12,58,16,14);ctx.fillRect(82,58,16,14);
+  ctx.fillStyle='#4ade80';ctx.fillRect(5,73,4,14);ctx.fillStyle='#f472b6';ctx.fillRect(2,66,10,10);
+  ctx.fillStyle='#f5c5a3';ctx.fillRect(40,110,16,18);ctx.fillRect(58,110,16,18);
+  ctx.fillStyle='#9d174d';ctx.fillRect(36,122,24,8);ctx.fillRect(54,122,24,8);
+  ctx.fillStyle='rgba(255,255,255,0.6)';for(let i=0;i<5;i++)ctx.fillRect(30+i*10,68,3,3);
+})();
+
+/* ── Pixel art: Nimko ── */
+(function(){
+  const c=document.getElementById('nimkoCanvas'),ctx=c.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  const px=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h);};
+  px(0,0,90,90,'#1a1a2e');
+  px(20,42,50,36,'#111');px(16,50,58,28,'#1a1a1a');
+  ctx.strokeStyle='#222';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(68,72);ctx.quadraticCurveTo(88,55,80,40);ctx.stroke();
+  px(22,16,46,36,'#111');
+  px(22,8,14,14,'#111');px(54,8,14,14,'#111');
+  px(25,10,8,10,'#ff91b0');px(57,10,8,10,'#ff91b0');
+  ctx.fillStyle='#4ade80';ctx.fillRect(30,24,12,10);ctx.fillRect(50,24,12,10);
+  ctx.fillStyle='#000';ctx.fillRect(34,25,5,8);ctx.fillRect(54,25,5,8);
+  ctx.fillStyle='#fff';ctx.fillRect(30,24,3,3);ctx.fillRect(50,24,3,3);
+  px(42,35,6,4,'#ff91b0');
+  ctx.strokeStyle='#aaa';ctx.lineWidth=1;
+  [[18,36,32,34],[14,38,32,37],[16,40,32,40]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();});
+  [[72,36,60,34],[76,38,60,37],[74,40,60,40]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();});
+  ctx.strokeStyle='#ff91b0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(45,39);ctx.lineTo(40,44);ctx.stroke();ctx.beginPath();ctx.moveTo(45,39);ctx.lineTo(51,44);ctx.stroke();
+  px(26,66,18,16,'#f97316');
+  ctx.strokeStyle='#ea580c';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(35,74,8,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(28,68);ctx.lineTo(42,80);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(28,80);ctx.lineTo(42,68);ctx.stroke();
+  px(22,76,14,8,'#1a1a1a');px(54,76,14,8,'#1a1a1a');
+  px(23,82,5,4,'#111');px(28,82,5,4,'#111');px(55,82,5,4,'#111');px(60,82,5,4,'#111');
+})();
+
+/* ── Nimko activities ── */
+const activities=['playing with yarn! 🧶','taking a nap... 😴','chasing butterflies! 🦋','meowing cutely! 🐾','sitting like royalty 👑','doing zoomies! 💨','plotting mischief 😈'];
+let aIdx=0;
+setInterval(()=>{aIdx=(aIdx+1)%activities.length;document.getElementById('nimkoActivity').textContent=activities[aIdx];},3000);
+
+/* ── Dynamic question rotation ── */
+const questions=[
+  'Hey Nabiha! 🌸<br>Would you like to go<br>on a date with me? 🌹',
+  'Nabiha... 💕<br>Go on a date<br>with me? Please? 🥺',
+  'Pretty please? 🌷<br>Just one date.<br>I promise it\'ll be fun!',
+  'I\'m not giving up 😄<br>Say YES, Nabiha!<br>You know you want to 💖',
+];
+let qIdx=0;
+setInterval(()=>{qIdx=(qIdx+1)%questions.length;document.getElementById('questionText').innerHTML=questions[qIdx];},4000);
+
+/* ══════════════════════════════════════════════════════
+   NO BUTTON — orbits around YES, flees on approach
+══════════════════════════════════════════════════════ */
+const btnNo  = document.getElementById('btnNo');
+const btnYes = document.getElementById('btnYes');
+const wrapper = document.getElementById('buttonsWrapper');
+
+// Orbit state
+let orbitAngle = Math.PI / 2;        // start to the right of YES
+let orbitRadius = 140;                // px from YES center — adjusts for mobile
+let isOrbitPaused = false;
+let fleeAngle = null;                 // when fleeing, jump to opposite side
+
+function getOrbitCenter() {
+  // YES button center relative to wrapper
+  const wRect = wrapper.getBoundingClientRect();
+  const yRect = btnYes.getBoundingClientRect();
+  return {
+    x: yRect.left - wRect.left + yRect.width  / 2,
+    y: yRect.top  - wRect.top  + yRect.height / 2
+  };
+}
+
+function placeNoAt(angle) {
+  const noW = btnNo.offsetWidth  || 120;
+  const noH = btnNo.offsetHeight || 44;
+  const wRect = wrapper.getBoundingClientRect();
+  const center = getOrbitCenter();
+
+  // Clamp radius so button stays inside wrapper on small screens
+  const maxR = Math.min(wRect.width / 2 - noW / 2 - 8, orbitRadius);
+  const r = Math.max(90, maxR);
+
+  let x = center.x + r * Math.cos(angle) - noW / 2;
+  let y = center.y + r * Math.sin(angle) - noH / 2;
+
+  // Keep inside wrapper bounds
+  x = Math.max(4, Math.min(wRect.width  - noW - 4, x));
+  y = Math.max(4, Math.min(wRect.height - noH - 4, y));
+
+  btnNo.style.left = x + 'px';
+  btnNo.style.top  = y + 'px';
+}
+
+// Start position
+placeNoAt(orbitAngle);
+
+// Slow automatic orbit when nobody is near
+let orbitRAF;
+function orbitStep() {
+  if (!isOrbitPaused) {
+    orbitAngle += 0.008;   // slow, steady orbit
+    placeNoAt(orbitAngle);
+  }
+  orbitRAF = requestAnimationFrame(orbitStep);
+}
+orbitRAF = requestAnimationFrame(orbitStep);
+
+/* 
+  Flee logic: when cursor/touch comes near NO, 
+  teleport to the diametrically opposite side of YES
+*/
+function flee() {
+  // Jump 180° opposite
+  orbitAngle = orbitAngle + Math.PI + (Math.random() - 0.5) * 0.8;
+  placeNoAt(orbitAngle);
+}
+
+// Detect proximity of cursor to NO and flee
+document.addEventListener('mousemove', function(e) {
+  const noRect = btnNo.getBoundingClientRect();
+  const noCx = noRect.left + noRect.width  / 2;
+  const noCy = noRect.top  + noRect.height / 2;
+  const dist = Math.hypot(e.clientX - noCx, e.clientY - noCy);
+  if (dist < 80) {   // flee radius — generous so it always runs before touch
+    flee();
+  }
+});
+
+// Touch: flee immediately on any touch near NO
+btnNo.addEventListener('touchstart',  function(e){ e.preventDefault(); flee(); }, { passive: false });
+btnNo.addEventListener('touchmove',   function(e){ e.preventDefault(); flee(); }, { passive: false });
+btnNo.addEventListener('mouseenter',  flee);
+btnNo.addEventListener('click',       function(e){ e.preventDefault(); e.stopPropagation(); flee(); });
+btnNo.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); flee(); });
+
+// On resize, re-check radius
+window.addEventListener('resize', () => {
+  orbitRadius = window.innerWidth < 480 ? 110 : 140;
+});
+if (window.innerWidth < 480) orbitRadius = 110;
+
+/* ── YES clicked ── */
+function sayYes() {
+  cancelAnimationFrame(orbitRAF);
+  document.getElementById('buttonsWrapper').style.display = 'none';
+  const msg = document.getElementById('yesMsg');
+  msg.style.display = 'block';
+  for (let i = 0; i < 55; i++) {
+    const conf = document.createElement('div');
+    conf.style.cssText = `position:fixed;left:${5+Math.random()*90}vw;top:${5+Math.random()*45}vh;font-size:${14+Math.random()*24}px;pointer-events:none;z-index:9999;animation:floatUp ${2+Math.random()*3}s linear forwards;`;
+    conf.textContent = ['💖','🎉','🌸','✨','💕','🌹','🎊','💗','🌷','🥳'][Math.floor(Math.random()*10)];
+    document.body.appendChild(conf);
+    setTimeout(()=>conf.remove(), 5500);
+  }
+}
+</script>
+</body>
+</html>
